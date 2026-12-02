@@ -1,0 +1,8 @@
+{% extends "admin/layout.njk" %}
+{% block actions %}<label class="btn primary"><i class="fas fa-upload"></i> Upload images<input type="file" id="mediaFiles" accept="image/*" multiple hidden></label>{% endblock %}
+{% block content %}
+<div class="lib-grid big" id="mediaGrid">
+{% for m in items %}<figure data-id="{{ m.id }}"><img loading="lazy" src="/media-webp/300/{{ m.path }}" alt=""><figcaption><span title="{{ m.name }}">{{ m.name }}</span><button type="button" class="linkish copy" data-url="/media/{{ m.path }}">Copy link</button>{% if can.edit %}<button type="button" class="linkish danger mdel">Remove</button>{% endif %}</figcaption></figure>{% else %}<p class="muted">No images yet.</p>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}

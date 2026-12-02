@@ -1,0 +1,16 @@
+{% extends "admin/layout.njk" %}
+{% block content %}
+<div class="two">
+<section class="card"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr data-uid="{{ u.id }}"><td>{{ u.name }}{% if u.disabled %} <span class="pill private">disabled</span>{% endif %}</td><td>{{ u.email }}</td>
+<td><select class="u-role">{% for r in ['admin', 'editor', 'reporter'] %}<option value="{{ r }}"{% if u.sites[site.id] == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></td>
+<td class="nowrap"><button type="button" class="btn small u-save">Save</button> <button type="button" class="btn small u-disable">{% if u.disabled %}Enable{% else %}Disable{% endif %}</button> <button type="button" class="btn small danger u-remove">Remove</button></td></tr>{% endfor %}
+</tbody></table></section>
+<section class="card"><h2>Add a person</h2>
+<label>Name<input id="uName"></label><label>Email<input id="uEmail" type="email"></label>
+<label>Role<select id="uRole"><option value="editor">Editor (writes and publishes)</option><option value="reporter">Reporter (drafts, sends for review)</option><option value="admin">Admin (everything, including users and settings)</option></select></label>
+<button type="button" class="btn primary" id="uAdd">Add</button>
+<p class="muted">They sign in at <b>/admin</b> with Google, or by setting a password with "Forgot or set your password" on the sign-in page.</p></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}

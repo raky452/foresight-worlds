@@ -1,0 +1,45 @@
+{% extends "admin/layout.njk" %}
+{% block actions %}{% if url %}<a class="btn ghost" href="{{ url }}" target="_blank"><i class="fas fa-eye"></i> View</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="editor-grid" id="editionEditor">
+  <div class="editor-main">
+    {% if ed.id %}
+    <section class="card">
+      <h2>Pages</h2>
+      <div class="dropzone" id="dropzone"><i class="fas fa-cloud-arrow-up"></i><p><b>Drop the edition PDF or page JPGs here</b>, or <label class="linkish">choose files<input type="file" id="pageFiles" accept="application/pdf,image/jpeg,image/png" multiple hidden></label>.<br><span class="muted">A PDF is split into pages automatically. JPGs are added in file-name order.</span></p><div class="progress" id="upProgress" hidden><div></div><span></span></div></div>
+      <ol class="page-list" id="pageList">
+        {% for p in ed.pages %}
+        <li class="page-item" draggable="true" data-id="{{ p.id }}">
+          <img src="/media-webp/120/{{ p.image.path }}" alt="">
+          <div class="pi-body"><b>Page <span class="pno">{{ loop.index }}</span></b><input class="pi-title" value="{{ p.title }}" placeholder="Page title"><span class="muted">{{ p.maps.length if p.maps else 0 }} story boxes</span></div>
+          <div class="pi-actions">
+            <a class="btn small" href="/admin/editions/{{ ed.id }}/maps/{{ p.id }}"><i class="fas fa-vector-square"></i> Area maps</a>
+            <label class="btn small" title="Replace image"><i class="fas fa-arrows-rotate"></i><input type="file" class="replaceFile" accept="image/jpeg,image/png,application/pdf" hidden></label>
+            <button type="button" class="btn small up" title="Move up">↑</button><button type="button" class="btn small down" title="Move down">↓</button>
+            <button type="button" class="btn small danger del" title="Remove page"><i class="fas fa-trash"></i></button>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% if ed.pages.length %}<button type="button" class="btn" id="savePages"><i class="fas fa-floppy-disk"></i> Save page order and titles</button>{% endif %}
+    </section>
+    {% else %}
+    <div class="callout">Fill in the details and press <b>Create edition</b>. Then upload the PDF or page images.</div>
+    {% endif %}
+  </div>
+  <aside class="editor-side">
+    <section class="card">
+      <h3>Edition details</h3>
+      <label>Title<input id="edTitle" value="{{ ed.title }}" placeholder="{{ site.id }}-dd-mm-yyyy"></label>
+      <label>Edition date<input type="date" id="edDate" value="{{ ed.date }}"></label>
+      <label>Status<select id="edStatus">{% for st in ['public', 'scheduled', 'draft', 'private'] %}<option value="{{ st }}"{% if ed.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></label>
+      <label>Publish at (for scheduled)<input type="datetime-local" id="edPublishedAt" value="{{ ed.publishedAt | isolocal | truncate(16, true, '') }}"></label>
+      <div class="checks">{% for c in cats %}<label class="check"><input type="checkbox" name="edcat" value="{{ c.id }}"{% if c.id in ed.categoryIds %} checked{% endif %}> {{ c.name }}</label>{% endfor %}</div>
+      <div class="row-btns"><button type="button" class="btn primary" id="saveEdition">{% if ed.id %}Save{% else %}Create edition{% endif %}</button></div>
+      {% if ed.id %}<button type="button" class="linkish" id="dupEdition">Duplicate</button> · <button type="button" class="linkish danger" id="delEdition">Delete edition</button>{% endif %}
+    </section>
+  </aside>
+</div>
+<script>window.ED={{ { id: ed.id or null } | dump | safe }};</script>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/edition.js?v={{ assetVersion }}"></script>{% endblock %}

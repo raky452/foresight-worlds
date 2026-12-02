@@ -1,0 +1,47 @@
+{% extends "classic/layout.njk" %}
+{% from "classic/macros.njk" import ad, editionGrid, postList %}
+{% block content %}
+<div class="container">
+  {% if lead %}
+  <div class="adf">
+    <div class="adf-top">
+      <a class="adf-lead" href="{{ lead.url }}">
+        <img class="adf-img" src="{{ lead.img | img('c800x450') }}" alt="{{ lead.title }}" width="800" height="450" fetchpriority="high">
+        <div>{% if lead.cat %}<span class="adf-cat">{{ lead.cat }}</span> {% endif %}<span class="adf-time">{{ lead.date | teago }}</span></div>
+        <h2 class="adf-t">{{ lead.title }}</h2>
+        <p>{{ lead.excerpt }}</p>
+      </a>
+      <aside class="adf-latest">
+        <h2 class="adf-h">{{ s.ticker.label or 'తాజా వార్తలు' }}</h2>
+        <ol>{% for it in latest %}<li><a href="{{ it.url }}"><h3 class="adf-t">{{ it.title }}</h3><span class="adf-time">{{ it.date | teago }}</span></a></li>{% endfor %}</ol>
+      </aside>
+    </div>
+    {% if row.length %}
+    <div class="adf-row">
+      {% for it in row %}<a class="adf-card" href="{{ it.url }}"><img class="adf-img" loading="lazy" src="{{ it.img | img('c400x225') }}" alt="{{ it.title }}" width="400" height="225"><div>{% if it.cat %}<span class="adf-cat">{{ it.cat }}</span> {% endif %}<span class="adf-time">{{ it.date | teago }}</span></div><h3 class="adf-t">{{ it.title }}</h3></a>{% endfor %}
+    </div>
+    {% endif %}
+    {% for sec in sections %}{% if sec.items.length %}
+    <section class="adf-sec">
+      <h2 class="adf-h">{{ sec.name }}<a href="{{ sec.url }}">మరిన్ని →</a></h2>
+      <div class="adf-sec-body">
+        {% set big = sec.items[0] %}
+        <a class="adf-big" href="{{ big.url }}"><img class="adf-img" loading="lazy" src="{{ big.img | img('c800x450') }}" alt="{{ big.title }}"><span class="adf-time">{{ big.date | teago }}</span><h3 class="adf-t">{{ big.title }}</h3><p>{{ big.excerpt }}</p></a>
+        <div>{% for it in sec.items.slice(1) %}<a class="adf-mini" href="{{ it.url }}"><img class="adf-img" loading="lazy" src="{{ it.img | img('c400x225') }}" alt="{{ it.title }}"><div><h3 class="adf-t">{{ it.title }}</h3><span class="adf-time">{{ it.date | teago }}</span></div></a>{% endfor %}</div>
+      </div>
+    </section>
+    {% endif %}{% endfor %}
+  </div>
+  {% endif %}
+  {{ ad('feed', s) }}
+  <div class="home-lower">
+    <div class="home-main">
+      {% if editions.length %}<h3 class="pbwidget-title"><span>{{ epaperTitle }}</span></h3>{{ editionGrid(editions) }}{% endif %}
+    </div>
+    <aside class="home-side">
+      {{ ad('side', s) }}
+      {{ postList(more, s.ticker.label or 'తాజా వార్తలు') }}
+    </aside>
+  </div>
+</div>
+{% endblock %}

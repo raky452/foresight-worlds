@@ -1,0 +1,90 @@
+{% extends "admin/layout.njk" %}
+{% block head %}<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="origin"></script>{% endblock %}
+{% block actions %}{% if post.id and post.status == 'public' %}<a class="btn ghost" href="{{ post.url }}" target="_blank"><i class="fas fa-eye"></i> View</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="editor-grid" id="postEditor">
+  <div class="editor-main">
+    <div class="import-bar">
+      <button type="button" class="btn" id="btnDocs"{% if not google.oauthClientId %} disabled title="Google Docs import needs a one-time setup by your admin"{% endif %}><i class="fab fa-google-drive"></i> Import from Google Docs</button>
+      <label class="btn"><i class="fas fa-file-word"></i> Upload Word file<input type="file" id="docxFile" accept=".docx" hidden></label>
+      <button type="button" class="btn ai" data-ai-open="draft"><i class="fas fa-wand-magic-sparkles"></i> Draft from notes</button>
+      <span class="save-state" id="saveState"></span>
+    </div>
+    <input class="title-input" id="title" placeholder="Headline" value="{{ post.title }}" autocomplete="off">
+    <div class="under-title"><button type="button" class="linkish ai-link" data-ai="headlines"><i class="fas fa-wand-magic-sparkles"></i> Suggest headlines</button></div>
+    <textarea class="subtitle-input" id="subtitle" rows="2" placeholder="Sub-title (optional)">{{ post.subtitle }}</textarea>
+    <textarea id="content">{{ post.contentHtml }}</textarea>
+    <div class="ai-strip">
+      <span class="muted">AI on selected text (or whole article):</span>
+      <button type="button" class="btn ai" data-ai="correct"><i class="fas fa-spell-check"></i> Correct</button>
+      <button type="button" class="btn ai" data-ai="rephrase"><i class="fas fa-repeat"></i> Rephrase</button>
+      <span class="restyle"><select id="tone"><option value="breaking">Breaking news</option><option value="formal" selected>Formal report</option><option value="feature">Feature</option><option value="simple">Simple Telugu</option><option value="editorial">Editorial</option><option value="social">Social post</option></select><button type="button" class="btn ai" data-ai="restyle"><i class="fas fa-palette"></i> Restyle</button></span>
+      <button type="button" class="btn ai" data-ai="translate"><i class="fas fa-language"></i> English → Telugu</button>
+      <button type="button" class="btn ai" data-ai="extras"><i class="fas fa-list-check"></i> Sub-title, SEO &amp; tags</button>
+    </div>
+    <details class="card"{% if post.descriptionHtml %} open{% endif %}><summary>Highlights box (optional, shown between the photo and the article)</summary><textarea id="descriptionHtml" rows="4" placeholder="- point one&#10;- point two">{{ post.descriptionHtml }}</textarea></details>
+    <details class="card"><summary>Editor notes (not shown on the site)</summary><textarea id="editorNotes" rows="3">{{ post.editorNotes }}</textarea></details>
+  </div>
+  <aside class="editor-side">
+    <section class="card">
+      <h3>Publish</h3>
+      <label>Status
+        <select id="status">
+          {% if can.edit %}<option value="public"{% if post.status == 'public' %} selected{% endif %}>Public</option><option value="scheduled"{% if post.status == 'scheduled' %} selected{% endif %}>Scheduled</option>{% endif %}
+          <option value="draft"{% if post.status == 'draft' %} selected{% endif %}>Draft</option>
+          {% if not can.edit or post.status == 'pending' %}<option value="pending"{% if post.status == 'pending' %} selected{% endif %}>Send for review</option>{% endif %}
+          <option value="private"{% if post.status == 'private' %} selected{% endif %}>Private</option>
+        </select></label>
+      <label id="schedWrap">Publish date &amp; time<input type="datetime-local" id="publishedAt" value="{{ post.publishedAt | isolocal | truncate(16, true, '') }}"></label>
+      {% if can.edit %}<label>Author name<input id="authorName" value="{{ post.authorName }}" placeholder="{{ user.name }}"></label>{% endif %}
+      <div class="row-btns">
+        <button type="button" class="btn" id="btnSave"><i class="fas fa-floppy-disk"></i> Save</button>
+        <button type="button" class="btn" id="btnPreview" title="Preview"><i class="fas fa-eye"></i></button>
+        <button type="button" class="btn primary" id="btnPublish">{% if can.edit %}<i class="fas fa-paper-plane"></i> Publish{% else %}Send for review{% endif %}</button>
+      </div>
+      {% if post.id and can.edit %}<button type="button" class="linkish danger" id="btnDelete">Delete post</button>{% endif %}
+    </section>
+    <section class="card">
+      <h3>Categories</h3>
+      <div class="checks">{% for c in cats %}<label class="check"><input type="checkbox" name="cat" value="{{ c.id }}"{% if c.id in post.categoryIds %} checked{% endif %}> {{ c.name }}</label>{% endfor %}</div>
+      <label>Primary category<select id="primaryCategoryId"><option value="">(first ticked)</option>{% for c in cats %}<option value="{{ c.id }}"{% if c.id == post.primaryCategoryId %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+    </section>
+    <section class="card">
+      <h3>Tags</h3>
+      <div class="tag-box" id="tagBox"></div>
+      <input id="tagInput" list="tagList" placeholder="Type a tag and press Enter">
+      <datalist id="tagList">{% for t in tags %}<option value="{{ t.name }}">{% endfor %}</datalist>
+    </section>
+    <section class="card">
+      <h3>Featured image</h3>
+      <div id="featPreview" class="feat">{% if post.featuredImage and post.featuredImage.path %}<img src="/media-webp/c400x225/{{ post.featuredImage.path }}" alt="">{% endif %}</div>
+      <label class="btn"><i class="fas fa-image"></i> Upload<input type="file" id="featFile" accept="image/*" hidden></label>
+      <button type="button" class="btn" id="featLib">Library</button>
+      <button type="button" class="linkish" id="featRemove">Remove</button>
+    </section>
+    <section class="card">
+      <h3>Video</h3>
+      <input id="youtube" placeholder="YouTube link" value="{{ post.youtube }}">
+    </section>
+    <details class="card" open>
+      <summary><b>SEO &amp; link</b></summary>
+      <label>URL slug (English)<input id="slug" value="{{ post.slug }}" placeholder="auto from AI or leave blank"></label>
+      <label>SEO title<input id="seoTitle" value="{{ post.seo.title if post.seo else '' }}"></label>
+      <label>Meta description<textarea id="seoDescription" rows="3">{{ post.seo.description if post.seo else '' }}</textarea></label>
+      <label>Summary (push / WhatsApp)<textarea id="excerpt" rows="2">{{ post.excerpt }}</textarea></label>
+      <label class="check"><input type="checkbox" id="seoNoindex"{% if post.seo and post.seo.noindex %} checked{% endif %}> Hide from Google</label>
+    </details>
+  </aside>
+</div>
+
+<dialog id="aiDialog" class="dlg">
+  <form method="dialog" class="dlg-inner">
+    <header><h3 id="aiTitle">AI</h3><button class="x" value="cancel" aria-label="Close">×</button></header>
+    <div id="aiBody"></div>
+    <footer id="aiFoot"></footer>
+  </form>
+</dialog>
+<dialog id="libDialog" class="dlg wide"><form method="dialog" class="dlg-inner"><header><h3>Media library</h3><button class="x" value="cancel">×</button></header><div class="lib-grid" id="libGrid"></div></form></dialog>
+<script>window.POST={{ { id: post.id or null, updatedAt: post.updatedAt or null, tagIds: post.tagIds or [], featuredImage: post.featuredImage or null, canPublish: can.edit } | dump | safe }};window.TAGS={{ tags | dump | safe }};window.GOOGLE={{ google | dump | safe }};</script>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/diff.js?v={{ assetVersion }}"></script><script src="/static/js/admin/post-editor.js?v={{ assetVersion }}"></script>{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "admin/layout.njk" %}
+{% block content %}
+<form id="settingsForm" class="settings" data-api="/admin/api/settings">
+<div class="two">
+  <section class="card">
+    <h2>Basic</h2>
+    <label>Site name<input name="title" value="{{ st.title }}"></label>
+    <label>Tagline<input name="tagline" value="{{ st.tagline }}"></label>
+    <label>Description (for Google and social shares)<textarea name="description" rows="3">{{ st.description }}</textarea></label>
+    <label>Contact email<input name="email" value="{{ st.email }}"></label>
+    <label>Footer text<input name="footerText" value="{{ st.footerText }}"></label>
+    <label>Logo <span class="muted">(media path)</span><span class="inline"><input name="logo" value="{{ st.logo }}"><label class="btn small">Upload<input type="file" class="assetUpload" data-target="logo" accept="image/*" hidden></label></span></label>
+    {% if st.logo %}<img class="logo-prev" src="/media/{{ st.logo }}" alt="">{% endif %}
+    <label>Favicon <span class="muted">(media path)</span><span class="inline"><input name="favicon" value="{{ st.favicon }}"><label class="btn small">Upload<input type="file" class="assetUpload" data-target="favicon" accept="image/*" hidden></label></span></label>
+    <label>New posts default to<select name="defaultPostStatus"><option value="draft"{% if st.defaultPostStatus != 'public' %} selected{% endif %}>Draft</option><option value="public"{% if st.defaultPostStatus == 'public' %} selected{% endif %}>Public</option></select></label>
+    {% if can.super %}<label>Domains (one per line; only change at switch-over)<textarea name="domains" rows="2" data-lines>{{ domains | join('\n') }}</textarea></label>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Menu, ticker and home page</h2>
+    <label>Top menu <span class="muted">(one per line: Label | /address)</span><textarea name="menuText" rows="6">{{ menuText }}</textarea></label>
+    <label>Footer links<textarea name="footerLinksText" rows="5">{{ footerText }}</textarea></label>
+    <label>Ticker label<input name="ticker.label" value="{{ st.ticker.label }}"></label>
+    <label>Ticker items<input name="ticker.count" type="number" min="3" max="40" value="{{ st.ticker.count }}"></label>
+    <fieldset><legend>Home page sections (in order)</legend>{% for c in cats %}<label class="check"><input type="checkbox" name="homeSections[]" value="{{ c.id }}"{% if c.id in st.homeSections %} checked{% endif %}> {{ c.name }}</label>{% endfor %}</fieldset>
+  </section>
+  <section class="card">
+    <h2>Epaper</h2>
+    <label class="check"><input type="checkbox" name="epaper.blockRightClick"{% if st.epaper.blockRightClick %} checked{% endif %}> Block right-click and copying on epaper pages</label>
+    <label class="check"><input type="checkbox" name="epaper.clipHeader"{% if st.epaper.clipHeader %} checked{% endif %}> Add the logo on top of shared clips</label>
+    <label class="check"><input type="checkbox" name="epaper.clipFooter"{% if st.epaper.clipFooter %} checked{% endif %}> Add the site address below shared clips</label>
+    <label>Editions on the home page<input name="epaper.homeCount" type="number" min="3" max="60" value="{{ st.epaper.homeCount }}"></label>
+  </section>
+  <section class="card">
+    <h2>Social links</h2>
+    {% for k in ['facebook', 'twitter', 'youtube', 'instagram', 'linkedin', 'telegram'] %}<label>{{ k | capitalize }}<input name="social.{{ k }}" value="{{ st.social[k] }}"></label>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Ads, analytics and push</h2>
+    <label>AdSense publisher id<input name="adsenseClient" value="{{ st.adsenseClient }}" placeholder="ca-pub-..."></label>
+    <label>Google Analytics 4 ids<input name="ga4Ids" value="{{ st.ga4Ids | join(' ') }}" placeholder="G-XXXX G-YYYY"></label>
+    <label>OneSignal app id<input name="onesignalAppId" value="{{ st.onesignalAppId }}"></label>
+    <label>ads.txt<textarea name="adsTxt" rows="3">{{ st.adsTxt }}</textarea></label>
+  </section>
+  <section class="card">
+    <h2>Advanced</h2>
+    <label>robots.txt <span class="muted">(blank = standard)</span><textarea name="robotsTxt" rows="4">{{ st.robotsTxt }}</textarea></label>
+    <label>Extra code in &lt;head&gt;<textarea name="customHead" rows="4">{{ st.customHead }}</textarea></label>
+    <button type="button" class="btn" id="rebuild">Rebuild site indexes</button>
+  </section>
+</div>
+<div class="sticky-save"><button class="btn primary" type="submit"><i class="fas fa-floppy-disk"></i> Save settings</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}

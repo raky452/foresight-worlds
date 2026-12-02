@@ -1,0 +1,25 @@
+{% extends "admin/layout.njk" %}
+{% block content %}
+<div class="two">
+<section class="card">
+  <table class="table" id="termTable">
+    <thead><tr><th>Name</th><th>URL name</th>{% if kind != 'tag' %}<th>Order</th><th>Featured</th>{% endif %}<th></th></tr></thead>
+    <tbody>
+    {% for t in items %}
+    <tr data-id="{{ t.id }}"><td><input class="t-name" value="{{ t.name }}"></td><td><input class="t-slug" value="{{ t.slug }}"></td>
+    {% if kind != 'tag' %}<td><input class="t-order" type="number" value="{{ t.order }}" style="width:70px"></td><td><input type="checkbox" class="t-featured"{% if t.featured %} checked{% endif %} title="Use as the heading on the epaper page"></td>{% endif %}
+    <td class="nowrap"><button type="button" class="btn small t-save">Save</button> <button type="button" class="btn small danger t-del"><i class="fas fa-trash"></i></button></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Add {{ 'tag' if kind == 'tag' else 'category' }}</h2>
+  <label>Name<input id="newName"></label>
+  <label>URL name (English)<input id="newSlug" placeholder="e.g. warangal"></label>
+  <button type="button" class="btn primary" id="addTerm">Add</button>
+</section>
+</div>
+<script>window.KIND={{ kind | dump | safe }};</script>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}

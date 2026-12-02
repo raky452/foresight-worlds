@@ -1,0 +1,33 @@
+{% extends "classic/layout.njk" %}
+{% from "classic/macros.njk" import ad, share, postList %}
+{% block meta %}
+<meta property="article:published_time" content="{{ post.publishedAt | isolocal }}">
+<meta property="article:modified_time" content="{{ post.updatedAt | isolocal }}">
+{% if post.authorName %}<meta name="twitter:label1" content="Written By"><meta name="twitter:data1" content="{{ post.authorName }}">{% endif %}
+<script type="application/ld+json">{{ jsonld | dump | safe }}</script>
+{% endblock %}
+{% block content %}
+<div class="container article-layout">
+  <article class="article-main">
+    <div class="postdisplay_categories">{% for c in cats %}<a href="/{{ c.slug }}/category-{{ c.id }}">{{ c.name }}</a> {% endfor %}</div>
+    <h1 class="node_title">{{ post.title }}</h1>
+    {% if post.subtitle %}<h6 class="postdisplay_subtitle">{{ post.subtitle }}</h6>{% endif %}
+    <div class="post-meta"><div class="postdisplay_author">{% if post.authorName %}By {{ post.authorName }}{% endif %}</div><div class="postdisplay_date">On <time datetime="{{ post.publishedAt | isolocal }}">{{ post.publishedAt | endatetime }}</time></div></div>
+    {% if post.featuredImage and post.featuredImage.path %}
+    <div class="postdisplay_image"><img src="{{ post.featuredImage.path | img('992') }}" srcset="{{ post.featuredImage.path | img('576') }} 576w, {{ post.featuredImage.path | img('768') }} 768w, {{ post.featuredImage.path | img('992') }} 992w, {{ post.featuredImage.path | img('1200') }} 1200w" sizes="(max-width: 991px) 100vw, 800px" alt="{{ post.title }}" {% if post.featuredImage.width %}width="{{ post.featuredImage.width }}" height="{{ post.featuredImage.height }}"{% endif %} fetchpriority="high"></div>
+    {% endif %}
+    {{ ad('top', s) }}
+    {% if youtube %}<div class="video-embed"><iframe src="{{ youtube }}" title="{{ post.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>{% endif %}
+    {% if post.descriptionHtml %}<div class="postdisplay_description post-highlights">{{ post.descriptionHtml | safe }}</div>{{ ad('inarticle', s) }}<div class="postdisplay_description">{{ post.contentHtml | safe }}</div>
+    {% else %}<div class="postdisplay_description">{{ bodyTop | safe }}</div>
+    {{ ad('inarticle', s) }}
+    <div class="postdisplay_description">{{ bodyRest | safe }}</div>{% endif %}
+    {{ share(path, post.title, base) }}
+    {% if tags.length %}<div class="postdisplay_tags"><span>Tags: </span>{% for t in tags %}<a href="/{{ t.slug }}/tag-{{ t.id }}">{{ t.name }}</a>{% endfor %}</div>{% endif %}
+    {{ ad('multiplex', s, 'మీకు నచ్చే మరిన్ని') }}
+  </article>
+  <aside class="article-side">
+    {{ postList(related, s.ticker.label or 'తాజా వార్తలు') }}
+  </aside>
+</div>
+{% endblock %}

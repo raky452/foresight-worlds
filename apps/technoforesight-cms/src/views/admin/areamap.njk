@@ -1,0 +1,21 @@
+{% extends "admin/layout.njk" %}
+{% block actions %}<a class="btn ghost" href="/admin/editions/{{ ed.id }}">← Back to edition</a>{% endblock %}
+{% block content %}
+<div class="map-tools card">
+  <span><b>{{ ed.title }}</b> · page {{ pageNo }} of {{ ed.pages.length }}</span>
+  <span class="muted">Drag on the page to draw a story box. Click a box to select it; drag its corner to resize.</span>
+  <button type="button" class="btn" id="mapUndo"><i class="fas fa-rotate-left"></i> Undo</button>
+  <button type="button" class="btn danger" id="mapDelete" disabled><i class="fas fa-trash"></i> Delete box</button>
+  <button type="button" class="btn primary" id="mapSave"><i class="fas fa-floppy-disk"></i> Save boxes</button>
+  {% if pageNo > 1 %}<a class="btn" href="/admin/editions/{{ ed.id }}/maps/{{ ed.pages[pageNo - 2].id }}">← Page {{ pageNo - 1 }}</a>{% endif %}
+  {% if pageNo < ed.pages.length %}<a class="btn" href="/admin/editions/{{ ed.id }}/maps/{{ ed.pages[pageNo].id }}">Page {{ pageNo + 1 }} →</a>{% endif %}
+</div>
+<div class="map-layout">
+  <div class="map-stage" id="mapStage" style="aspect-ratio: {{ page.image.width }} / {{ page.image.height }}"><img src="/media-webp/1600/{{ page.image.path }}" alt="" draggable="false"></div>
+  <aside class="card map-side"><h3>Boxes</h3><ol id="mapList"></ol>
+    <div id="mapEdit" hidden><label>Title (optional)<input id="mapTitle"></label><label>Link to a web article instead (optional)<input id="mapUrl" placeholder="https://..."></label></div>
+  </aside>
+</div>
+<script>window.MAP={{ { ed: ed.id, page: page.id, w: page.image.width, h: page.image.height, maps: page.maps or [] } | dump | safe }};</script>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/areamap.js?v={{ assetVersion }}"></script>{% endblock %}

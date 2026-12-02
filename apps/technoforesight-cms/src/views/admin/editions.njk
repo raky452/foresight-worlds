@@ -1,0 +1,16 @@
+{% extends "admin/layout.njk" %}
+{% block actions %}<a class="btn primary" href="/admin/editions/new"><i class="fas fa-plus"></i> New edition</a>{% endblock %}
+{% block content %}
+<div class="card">
+<table class="table">
+<thead><tr><th></th><th>Edition</th><th>Date</th><th>Pages</th><th>Story boxes</th><th>Status</th></tr></thead>
+<tbody>
+{% for e in eds %}
+<tr><td>{% if e.pages.length %}<img class="mini-thumb" src="/media-webp/120/{{ e.pages[0].image.path }}" alt="">{% endif %}</td>
+<td><a href="/admin/editions/{{ e.id }}"><b>{{ e.title }}</b></a></td><td>{{ e.date }}</td><td>{{ e.pages.length }}</td>
+<td>{{ e.pages | mapcount }}</td>
+<td><span class="pill {{ e.status }}">{{ e.status }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No editions yet.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="pager">{% if page > 1 %}<a class="btn" href="?page={{ page - 1 }}">← Newer</a>{% endif %}{% if eds.length == 40 %}<a class="btn" href="?page={{ page + 1 }}">Older →</a>{% endif %}</div>
+{% endblock %}

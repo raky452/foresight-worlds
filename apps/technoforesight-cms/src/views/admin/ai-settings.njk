@@ -1,0 +1,34 @@
+{% extends "admin/layout.njk" %}
+{% block content %}
+<div class="two">
+<section class="card">
+  <h2>Gemini key</h2>
+  {% if ai.keyMask %}<p>Using this site's own free key <code>{{ ai.keyMask }}</code>.</p>{% elif keySource == 'trial' %}<p>No key yet: you're on the trial (a few AI requests a day).</p>{% else %}<p>No key yet: the AI buttons are off.</p>{% endif %}
+  <ol class="steps">
+    <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio › API keys</a> with the newspaper's Google account.</li>
+    <li>Press <b>Create API key</b> (free; don't turn on billing for it).</li>
+    <li>Copy the key and paste it below.</li>
+  </ol>
+  <label>Paste a new key<input id="apiKey" type="password" autocomplete="off" placeholder="AIza..."></label>
+  <div class="row-btns"><button type="button" class="btn primary" id="saveKey">Save key</button>{% if ai.keyMask %}<button type="button" class="btn danger" id="removeKey">Remove key</button>{% endif %}</div>
+  <p class="muted">The key is stored encrypted. Free-tier Gemini may use what is sent to it to improve Google's products, so skip AI on sensitive stories.</p>
+</section>
+<section class="card">
+  <h2>Today</h2>
+  <p><b>{{ usage.count }}</b> AI requests (resets 1:30 PM India time).</p>
+  {% if usage.byAction %}<ul>{% for k, v in usage.byAction %}<li>{{ k }}: {{ v }}</li>{% endfor %}</ul>{% endif %}
+  <label class="check"><input type="checkbox" id="aiEnabled"{% if ai.enabled %} checked{% endif %}> AI buttons switched on</label>
+  <label>Main model<input id="model" value="{{ ai.model }}" list="modelList"></label>
+  <label>Fallback model (used when the main one hits its daily limit)<input id="fallbackModel" value="{{ ai.fallbackModel }}" list="modelList"></label>
+  <datalist id="modelList"></datalist>
+  <button type="button" class="linkish" id="listModels">Show models this key can use</button>
+</section>
+</div>
+<section class="card">
+  <h2>House style guide</h2>
+  <p class="muted">Every AI action follows this. Add preferred spellings, place names, words to avoid, tone.</p>
+  <textarea id="styleGuide" rows="10" placeholder="e.g.&#10;- వరంగల్ (not వరంగల్లు)&#10;- Write 'ఎమ్మెల్యే' for MLA&#10;- Numbers in digits; dates like 2 డిసెంబర్ 2026">{{ ai.styleGuide }}</textarea>
+  <button type="button" class="btn primary" id="saveAi">Save AI settings</button>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}

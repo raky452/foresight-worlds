@@ -1,0 +1,11 @@
+{% extends "classic/layout.njk" %}
+{% from "classic/macros.njk" import editionGrid, pager, ad %}
+{% block content %}
+<div class="container">
+  {% if dateFilter %}<p class="archive-note">{{ dateFilter }} తేదీ ఎడిషన్లు</p>{% endif %}
+  <h3 class="pbwidget-title"><span>{{ heading }}</span></h3>
+  {% if items.length %}{{ editionGrid(items) }}{% else %}<p class="empty">ఈ తేదీకి ఎడిషన్ లేదు. <a href="/epaper">తాజా ఎడిషన్లు చూడండి</a></p>{% endif %}
+  {{ pager(page, pages, path) }}
+  {{ ad('feed', s) }}
+</div>
+{% endblock %}

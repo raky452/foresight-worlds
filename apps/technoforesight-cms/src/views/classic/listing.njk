@@ -1,0 +1,12 @@
+{% extends "classic/layout.njk" %}
+{% from "classic/macros.njk" import ad, postList, pager %}
+{% block content %}
+<div class="container article-layout">
+  <div class="article-main">
+    <h1 class="pbwidget-title listing-title"><span>{{ heading }}</span></h1>
+    {% if items.length %}{{ postList(items) }}{% else %}<p class="empty">ఇంకా వార్తలు లేవు.</p>{% endif %}
+    {{ pager(page, pages, path) }}
+  </div>
+  <aside class="article-side">{{ ad('side', s) }}</aside>
+</div>
+{% endblock %}

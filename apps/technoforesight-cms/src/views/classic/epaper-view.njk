@@ -1,0 +1,60 @@
+{% extends "classic/layout.njk" %}
+{% from "classic/macros.njk" import share, postList, ad %}
+{% macro pagerButtons(cls) %}
+<ul class="epaper-pagination {{ cls }}">
+  {% if pageNo > 1 %}<li class="page-item"><a class="page-link" href="{{ edUrl }}/{{ pageNo - 1 }}" aria-label="Previous"><i class="fas fa-backward"></i></a></li>{% endif %}
+  {% for n in pageWindow %}<li class="page-item{% if n == pageNo %} active{% endif %}"><a class="page-link" href="{{ edUrl }}/{{ n }}">{{ n }}</a></li>{% endfor %}
+  {% if pageNo < pageCount %}<li class="page-item"><a class="page-link" href="{{ edUrl }}/{{ pageNo + 1 }}" aria-label="Next"><i class="fas fa-forward"></i></a></li>{% endif %}
+</ul>
+{% endmacro %}
+{% block content %}
+<div class="container epaper-wrap" id="epaper" data-ed="{{ ed.id }}" data-pg="{{ page.id }}" data-w="{{ page.image.width }}" data-h="{{ page.image.height }}" data-full="{{ page.image.path | media }}">
+  <div class="epaper-navigation">
+    <select class="form-control page-select" aria-label="Page" onchange="location.href=this.value">
+      {% for p in ed.pages %}<option value="{{ edUrl }}/{{ loop.index }}"{% if loop.index == pageNo %} selected{% endif %}>Page {{ loop.index }}</option>{% endfor %}
+    </select>
+    {{ pagerButtons('top-pager') }}
+    <div class="epaper-tools">
+      <button type="button" class="btnClip btn-info" id="btnClip"><i class="fas fa-cut"></i> Clip</button>
+      <label class="button-datepicker"><i class="fas fa-calendar-alt"></i> Archive<input type="date" id="archiveDate" max="{{ today }}" value="{{ ed.date }}"></label>
+    </div>
+  </div>
+  <div class="epaper-body">
+    <div class="epaper-thumb-nav">
+      {% for p in ed.pages %}
+      <a class="epaper-thumb-link" href="{{ edUrl }}/{{ loop.index }}">
+        <div class="epaper-thumb-image{% if loop.index == pageNo %} active{% endif %}"><img loading="lazy" src="{{ p.image.path | img('120') }}" alt="Page {{ loop.index }}" width="120" height="155"></div>
+        <div class="epaper-thumb-label">Page {{ loop.index }}</div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="epaper-display">
+      <h1 class="heading h6">{{ ed.title }}{% if page.title %} - {{ page.title }}{% endif %}</h1>
+      <div class="epaper-page-viewer">
+        <div class="page-image" id="pageImage" style="aspect-ratio: {{ page.image.width or 3189 }} / {{ page.image.height or 4134 }}">
+          <img id="pageImg" src="{{ page.image.path | img('1600') }}" alt="{{ ed.title }} - Page {{ pageNo }}" fetchpriority="high">
+          {% for m in page.maps %}<a class="areamapper-maparea" href="/epaper/news/{{ m.id }}/{{ m.alias }}" data-id="{{ m.id }}" style="left:{{ (m.x / page.image.width * 100) | round(4) }}%;top:{{ (m.y / page.image.height * 100) | round(4) }}%;width:{{ (m.w / page.image.width * 100) | round(4) }}%;height:{{ (m.h / page.image.height * 100) | round(4) }}%" aria-label="Story {{ loop.index }}"></a>{% endfor %}
+          <div class="clip-box" id="clipBox" hidden></div>
+        </div>
+        {% if pageNo < pageCount %}<a class="next-page" href="{{ edUrl }}/{{ pageNo + 1 }}" aria-label="Next page"><i class="fas fa-forward"></i></a>{% endif %}
+        {% if pageNo > 1 %}<a class="prev-page" href="{{ edUrl }}/{{ pageNo - 1 }}" aria-label="Previous page"><i class="fas fa-backward"></i></a>{% endif %}
+      </div>
+      <div class="clip-actions" id="clipActions" hidden>
+        <span>Drag on the page to select a story</span>
+        <button type="button" class="btn" id="clipShare"><i class="fas fa-share-alt"></i> Share</button>
+        <button type="button" class="btn" id="clipDownload"><i class="fas fa-download"></i> Download</button>
+        <button type="button" class="btn btn-light" id="clipCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="epaper-bottom bg-primary-lighten-5">
+    {{ pagerButtons('bottom-pager') }}
+  </div>
+  {{ share(edUrl, ed.title, base) }}
+  {{ ad('feed', s) }}
+  {{ postList(latest, s.ticker.label or 'తాజా వార్తలు') }}
+</div>
+<div class="lightbox" id="lightbox" hidden><button type="button" class="lb-close" aria-label="Close">×</button><div class="lb-scroll"><img alt=""></div></div>
+<div class="story-dialog" id="storyDialog" hidden><button type="button" class="lb-close" aria-label="Close">×</button><iframe title="Story"></iframe></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/epaper-viewer.js?v={{ assetVersion }}" defer></script>{% endblock %}

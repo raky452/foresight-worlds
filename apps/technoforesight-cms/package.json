@@ -1,0 +1,33 @@
+{
+  "name": "technoforesight-cms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Technoforesight CMS Cloud: multi-tenant, AI-first epaper and news CMS on Google Cloud",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "DATA_BACKEND=local STORAGE_BACKEND=local AUTH_MODE=dev node --watch src/server.js",
+    "seed": "DATA_BACKEND=local STORAGE_BACKEND=local node scripts/seed-dev.js",
+    "import": "node importer/run.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
+    "@google-cloud/storage": "^9.0.0",
+    "@google/genai": "^3.6.1",
+    "cheerio": "^1.2.0",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "firebase-admin": "^14.5.1",
+    "mammoth": "^1.13.0",
+    "multer": "^2.5.0",
+    "nunjucks": "^3.2.4",
+    "sanitize-html": "^2.18.2",
+    "sharp": "^0.35.6"
+  }
+}

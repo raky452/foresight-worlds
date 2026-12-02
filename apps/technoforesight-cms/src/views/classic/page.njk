@@ -1,0 +1,7 @@
+{% extends "classic/layout.njk" %}
+{% block content %}
+<div class="container narrow">
+  <h1 class="node_title">{{ page.title }}</h1>
+  <div class="postdisplay_description">{{ page.contentHtml | safe }}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "admin/layout.njk" %}
+{% block actions %}<a class="btn primary" href="/admin/posts/new"><i class="fas fa-plus"></i> New post</a>{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card stat"><small>AI requests today</small><b>{{ usage.count }}</b><span class="muted">{% if keySource == 'site' %}on your own free Gemini key{% elif keySource == 'trial' %}trial: {{ trialLimit }} a day{% else %}no Gemini key yet{% endif %} · resets 1:30 PM</span></div>
+  <div class="card stat"><small>Waiting for review</small><b>{{ pending.length }}</b><span class="muted">reporter posts</span></div>
+  <div class="card stat"><small>Drafts</small><b>{{ drafts.length }}</b><span class="muted">not published</span></div>
+  {% if can.admin %}<div class="card stat"><small>Storage used</small>{% if storageBytes != null %}<b>{{ (storageBytes / 1073741824) | round(2) }} GB</b>{% else %}<a href="/admin?storage=1">Calculate</a>{% endif %}<span class="muted">page images and photos</span></div>{% endif %}
+</div>
+{% if not aiReady and can.admin %}<div class="callout"><b>Turn on the AI buttons:</b> add your free Gemini key under <a href="/admin/settings/ai">AI settings</a>. It takes about 5 minutes.</div>{% endif %}
+<div class="two">
+  <section class="card"><h2>Recent posts</h2>
+    <table class="table"><tbody>{% for p in posts %}<tr><td><a href="/admin/posts/{{ p.id }}">{{ p.title or '(untitled)' }}</a></td><td><span class="pill {{ p.status }}">{{ p.status }}</span></td><td class="muted">{{ p.updatedAt | teago }}</td></tr>{% else %}<tr><td class="muted">No posts yet.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  {% if can.edit %}<section class="card"><h2>Recent editions</h2>
+    <table class="table"><tbody>{% for e in eds %}<tr><td><a href="/admin/editions/{{ e.id }}">{{ e.title }}</a></td><td>{{ e.pages.length }} pages</td><td><span class="pill {{ e.status }}">{{ e.status }}</span></td></tr>{% else %}<tr><td class="muted">No editions yet.</td></tr>{% endfor %}</tbody></table>
+    <a class="btn" href="/admin/editions/new"><i class="fas fa-upload"></i> Upload today's edition</a>
+  </section>{% endif %}
+</div>
+{% if pending.length %}<section class="card"><h2>Waiting for review</h2><table class="table"><tbody>{% for p in pending %}<tr><td><a href="/admin/posts/{{ p.id }}">{{ p.title }}</a></td><td>{{ p.authorName }}</td><td class="muted">{{ p.updatedAt | teago }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% endblock %}

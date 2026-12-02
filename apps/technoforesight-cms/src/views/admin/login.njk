@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sign in · {{ s.title }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/static/css/admin.css?v={{ assetVersion }}">
+</head>
+<body class="login-page">
+<form class="login-card" id="loginForm" autocomplete="on">
+  {% if s.logo %}<img class="login-logo" src="/media/{{ s.logo }}" alt="">{% endif %}
+  <h1>{{ s.title }}</h1>
+  <p class="muted">Sign in to the newsroom</p>
+  {% if authMode == 'dev' %}
+    <p class="note">Development sign-in (no password). Only works on a local computer.</p>
+    <label>Email<input type="email" name="email" required autofocus></label>
+    <button class="btn primary wide" type="submit">Sign in</button>
+  {% else %}
+    <label>Email<input type="email" name="email" required autofocus autocomplete="username"></label>
+    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn primary wide" type="submit">Sign in</button>
+    <button class="btn wide" type="button" id="googleBtn">Sign in with Google</button>
+    <button class="linkish" type="button" id="resetBtn">Forgot or set your password</button>
+  {% endif %}
+  <p class="err" id="err" hidden></p>
+</form>
+<script>window.LOGIN={mode:{{ authMode | dump | safe }},next:{{ next | dump | safe }},firebase:{{ firebaseWeb | dump | safe }}};</script>
+<script type="module" src="/static/js/admin/login.js?v={{ assetVersion }}"></script>
+</body></html>

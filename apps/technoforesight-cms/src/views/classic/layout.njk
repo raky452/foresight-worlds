@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="{{ s.language or 'te' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if pageTitle %}{{ pageTitle }} - {% endif %}{{ s.title }}</title>
+<meta name="description" content="{{ metaDescription or s.description }}">
+{% if noindex %}<meta name="robots" content="noindex, nofollow">{% else %}<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">{% endif %}
+<link rel="canonical" href="{{ base }}{{ canonical or path }}">
+<meta property="og:site_name" content="{{ s.title }}">
+<meta property="og:locale" content="te_IN">
+<meta property="og:type" content="{{ ogType or 'website' }}">
+<meta property="og:title" content="{{ pageTitle or s.title }}">
+<meta property="og:description" content="{{ metaDescription or s.description }}">
+<meta property="og:url" content="{{ base }}{{ canonical or path }}">
+{% if ogImage %}<meta property="og:image" content="{{ base }}{{ ogImage }}"><meta name="twitter:image" content="{{ base }}{{ ogImage }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+{% block meta %}{% endblock %}
+{% if s.favicon %}<link rel="icon" href="{{ s.favicon | media }}">{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="/static/css/classic.css?v={{ assetVersion }}">
+<link rel="alternate" type="application/rss+xml" title="{{ s.title }}" href="/rss">
+{% if s.adsenseClient %}<meta name="google-adsense-account" content="{{ s.adsenseClient }}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ s.adsenseClient }}" crossorigin="anonymous"></script>{% endif %}
+{% for g in s.ga4Ids %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ g }}"></script>{% endfor %}
+{% if s.ga4Ids.length %}<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());{% for g in s.ga4Ids %}gtag('config','{{ g }}');{% endfor %}</script>{% endif %}
+{% if s.onesignalAppId %}<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script><script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(O){await O.init({appId:"{{ s.onesignalAppId }}"});});</script>{% endif %}
+{% if s.customHead %}{{ s.customHead | safe }}{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body class="{{ bodyClass }}{% if s.epaper.blockRightClick and epaperPage %} no-copy{% endif %}">
+{% if staging %}<div class="staging-bar">Preview of the new {{ s.title }} site · readers still use the current site</div>{% endif %}
+<header class="site-header">
+  <div class="main-navigation">
+    <div class="container">
+      <nav class="navbar">
+        <a class="navbar-brand" href="/">{% if s.logo %}<img src="{{ s.logo | media }}" alt="{{ s.title }}">{% else %}<span class="brand-text">{{ s.title }}</span>{% endif %}</a>
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="/" aria-label="Home"><i class="fas fa-home"></i></a></li>
+          {% for m in s.menu %}<li class="nav-item"><a class="nav-link{% if m.url == activeMenu %} active{% endif %}" href="{{ m.url }}">{{ m.label }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+  {% if ticker and ticker.length %}
+  <div class="tickerbar"><div class="container"><div class="news">
+    <span class="ticker_label">{{ s.ticker.label or 'తాజా వార్తలు' }}</span>
+    <div class="marquee"><div class="marquee-track">{% for t in ticker %}<a href="{{ t.url }}">{{ t.title }}</a>{% endfor %}{% for t in ticker %}<a href="{{ t.url }}" aria-hidden="true" tabindex="-1">{{ t.title }}</a>{% endfor %}</div></div>
+  </div></div></div>
+  {% endif %}
+</header>
+<main class="site-content">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="bg-dark">
+    <div class="container footer-inner">
+      <div class="social">
+        {% if s.social.facebook %}<a class="facebook" href="{{ s.social.facebook }}" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>{% endif %}
+        {% if s.social.twitter %}<a class="twitter" href="{{ s.social.twitter }}" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>{% endif %}
+        {% if s.social.youtube %}<a class="youtube" href="{{ s.social.youtube }}" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>{% endif %}
+        {% if s.social.instagram %}<a class="instagram" href="{{ s.social.instagram }}" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>{% endif %}
+        {% if s.social.linkedin %}<a class="linkedin" href="{{ s.social.linkedin }}" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>{% endif %}
+        {% if s.social.telegram %}<a class="telegram" href="{{ s.social.telegram }}" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>{% endif %}
+      </div>
+      <div class="footer-site"><a href="/">{{ s.footerText or s.title }}</a></div>
+      <nav class="footer-links">{% for l in s.footerLinks %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</nav>
+    </div>
+  </div>
+</footer>
+{% if s.epaper.blockRightClick and epaperPage %}<script>document.addEventListener('contextmenu',e=>e.preventDefault());['copy','cut'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));</script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

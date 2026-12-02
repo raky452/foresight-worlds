@@ -1,0 +1,10 @@
+{% extends "classic/layout.njk" %}
+{% from "classic/macros.njk" import share %}
+{% block content %}
+<div class="container narrow epaper-story{% if embedded %} embedded{% endif %}">
+  {% if not embedded %}<p class="story-crumb"><a href="{{ edUrl }}/{{ pageNo }}">← {{ ed.title }} · Page {{ pageNo }}</a></p>{% endif %}
+  {{ share(path, ed.title, base) }}
+  <div class="mapimage-wrap"><img class="mapimage" src="{{ imgUrl }}" alt="{{ ed.title }}"></div>
+  <p class="text-center"><a class="btn btn-primary" href="{{ imgUrl }}?download=1">Download Clip</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "admin/layout.njk" %}
+{% block head %}<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="origin"></script>{% endblock %}
+{% block content %}
+<div class="card" id="pageEditor" data-slug="{{ slug }}">
+  <label>Title<input id="pgTitle" value="{{ page.title }}"></label>
+  {% if not slug %}<label>Address (English, e.g. about-us)<input id="pgSlug"></label>{% else %}<p class="muted">Address: /{{ slug }}</p>{% endif %}
+  <textarea id="pgContent">{{ page.contentHtml }}</textarea>
+  <label>Status<select id="pgStatus"><option value="public"{% if page.status != 'draft' %} selected{% endif %}>Public</option><option value="draft"{% if page.status == 'draft' %} selected{% endif %}>Draft</option></select></label>
+  <div class="row-btns"><button type="button" class="btn primary" id="pgSave">Save</button>{% if slug %}<button type="button" class="btn danger" id="pgDelete">Delete</button>{% endif %}</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}

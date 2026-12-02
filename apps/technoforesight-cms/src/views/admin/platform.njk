@@ -1,0 +1,16 @@
+{% extends "admin/layout.njk" %}
+{% block content %}
+<div class="two">
+<section class="card"><table class="table"><thead><tr><th>Site</th><th>Domains</th><th>Status</th><th></th></tr></thead><tbody>
+{% for x in sites %}<tr data-id="{{ x.id }}"><td><b>{{ x.name }}</b><br><span class="muted">{{ x.id }}</span></td><td><input class="p-domains" value="{{ (x.domains or []) | join(' ') }}"></td><td><span class="pill {{ x.status }}">{{ x.status or 'active' }}</span></td>
+<td class="nowrap"><button type="button" class="btn small p-save">Save</button> <button type="button" class="btn small p-toggle" data-status="{{ 'active' if x.status == 'suspended' else 'suspended' }}">{{ 'Resume' if x.status == 'suspended' else 'Suspend' }}</button></td></tr>{% endfor %}
+</tbody></table></section>
+<section class="card"><h2>Add a newspaper</h2>
+<label>Site id (letters, digits, dashes)<input id="psId" placeholder="e.g. telanganavoice"></label>
+<label>Name<input id="psName"></label>
+<label>Domains (space separated; can be added later)<input id="psDomains"></label>
+<button type="button" class="btn primary" id="psAdd">Create site</button>
+<p class="muted">Onboarding wizard, own-domain setup and billing come in phase two and three.</p></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}

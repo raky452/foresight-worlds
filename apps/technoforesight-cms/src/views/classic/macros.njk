@@ -1,0 +1,51 @@
+{% macro ad(kind, s, heading) %}{% if s.adsenseClient %}<div class="ad-slot ad-{{ kind }}">{% if heading %}<div class="ad-heading">{{ heading }}</div>{% endif %}<ins class="adsbygoogle" style="display:block" data-ad-client="{{ s.adsenseClient }}" {% if kind == 'multiplex' %}data-ad-format="autorelaxed"{% else %}data-ad-format="auto" data-full-width-responsive="true"{% endif %}></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>{% endif %}{% endmacro %}
+
+{% macro share(url, title, base) %}
+<div class="shareit_outer">
+  <a class="shareit facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ (base + url) | urlencode }}" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+  <a class="shareit twitter" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ title | urlencode }}&url={{ (base + url) | urlencode }}" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+  <a class="shareit whatsapp" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text={{ (title + ' ' + base + url) | urlencode }}" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+  <a class="shareit linkedin" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ (base + url) | urlencode }}" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+  <a class="shareit telegram" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ (base + url) | urlencode }}&text={{ title | urlencode }}" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+  <a class="shareit print" href="#" onclick="window.print();return false" aria-label="Print"><i class="fa-solid fa-print"></i></a>
+  <a class="shareit email" href="mailto:?subject={{ title | urlencode }}&body={{ (base + url) | urlencode }}" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+</div>
+{% endmacro %}
+
+{% macro postList(items, title) %}
+<div class="categorypost">
+  {% if title %}<h3 class="pbwidget-title"><span>{{ title }}</span></h3>{% endif %}
+  {% for p in items %}
+  <section class="post">
+    <div class="post-row">
+      <div class="post-text">
+        <h3 class="post-title"><a href="{{ p.url }}">{{ p.title }}</a></h3>
+        <div class="post-date">{{ p.date | tedate }}</div>{% if p.author %}<div class="post-author">{{ p.author }}</div>{% endif %}
+        <div class="post-description">{{ p.excerpt }}</div>
+        {% if p.cat %}<div class="post-cat-labels"><a class="post-cat-label" href="#">{{ p.cat }}</a></div>{% endif %}
+      </div>
+      {% if p.img %}<a class="post-image-link" href="{{ p.url }}"><img class="post-image" loading="lazy" src="{{ p.img | img('c300x200') }}" alt="{{ p.title }}" width="170" height="100"></a>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro editionGrid(items) %}
+<div class="edition-grid">
+{% for e in items %}
+  <div class="edition-thumb-box">
+    <div class="edition-thumb"><a href="/epaper/view/{{ e.id }}/{{ e.alias | urlencode }}"><img loading="lazy" src="{{ e.cover | img('300x400') }}" alt="{{ e.title }}" width="300" height="400"></a></div>
+    <div class="edition-info">
+      <div class="edition-title"><a href="/epaper/view/{{ e.id }}/{{ e.alias | urlencode }}">{{ e.title }}</a></div>
+      <div class="edition-date">{{ e.date | endate }}</div>
+      <div class="edition-categories">{% for c in e.catNames %}<a href="/epaper/category/{{ c.id }}/{{ c.name | urlencode }}">{{ c.name }}</a>{% endfor %}</div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro pager(page, pages, baseUrl) %}{% if pages > 1 %}
+<nav class="pager">{% if page > 1 %}<a href="{{ baseUrl }}?page={{ page - 1 }}">« </a>{% endif %}<span>{{ page }} / {{ pages }}</span>{% if page < pages %}<a href="{{ baseUrl }}?page={{ page + 1 }}"> »</a>{% endif %}</nav>
+{% endif %}{% endmacro %}

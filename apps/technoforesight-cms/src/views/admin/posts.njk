@@ -1,0 +1,16 @@
+{% extends "admin/layout.njk" %}
+{% block actions %}<a class="btn primary" href="/admin/posts/new"><i class="fas fa-plus"></i> New post</a>{% endblock %}
+{% block content %}
+<div class="filters">{% for st in ['', 'public', 'scheduled', 'pending', 'draft', 'private'] %}<a class="chip{% if status == st %} on{% endif %}" href="/admin/posts{% if st %}?status={{ st }}{% endif %}">{{ st or 'All' }}</a>{% endfor %}</div>
+<div class="card">
+<table class="table">
+  <thead><tr><th>Title</th><th>Status</th><th>Author</th><th>Published</th><th>Updated</th><th></th></tr></thead>
+  <tbody>
+  {% for p in posts %}
+  <tr><td><a href="/admin/posts/{{ p.id }}"><b>{{ p.title or '(untitled)' }}</b></a></td><td><span class="pill {{ p.status }}">{{ p.status }}</span></td><td>{{ p.authorName }}</td><td class="muted">{{ p.publishedAt | endatetime }}</td><td class="muted">{{ p.updatedAt | teago }}</td><td>{% if p.status == 'public' %}<a href="{{ p.url }}" target="_blank" title="View"><i class="fas fa-eye"></i></a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No posts here.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="pager">{% if page > 1 %}<a class="btn" href="?status={{ status }}&page={{ page - 1 }}">← Newer</a>{% endif %}{% if posts.length == 50 %}<a class="btn" href="?status={{ status }}&page={{ page + 1 }}">Older →</a>{% endif %}</div>
+{% endblock %}

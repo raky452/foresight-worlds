@@ -1,0 +1,10 @@
+{% extends "admin/layout.njk" %}
+{% block content %}
+<div class="two">
+<section class="card"><table class="table"><thead><tr><th>Old address</th><th>New address</th><th></th></tr></thead><tbody>
+{% for r in items %}<tr data-id="{{ r.id }}"><td>{{ r.from }}</td><td>{{ r.to }}</td><td><button type="button" class="btn small danger rdel"><i class="fas fa-trash"></i></button></td></tr>{% else %}<tr><td class="muted" colspan="3">No redirects.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="card"><h2>Add redirect (301)</h2><label>Old address<input id="rFrom" placeholder="/old-page"></label><label>New address<input id="rTo" placeholder="/new-page or https://..."></label><button type="button" class="btn primary" id="rAdd">Add</button></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/forms.js?v={{ assetVersion }}"></script>{% endblock %}
