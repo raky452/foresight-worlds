@@ -49,6 +49,7 @@
   document.querySelectorAll('tr[data-uid]').forEach((tr) => {
     const uid = tr.dataset.uid;
     tr.querySelector('.u-save').onclick = (e) => busy(e.currentTarget, async () => { await api('PUT', `/admin/api/users/${encodeURIComponent(uid)}`, { role: tr.querySelector('.u-role').value }); toast('Saved'); });
+    tr.querySelector('.u-setpass').onclick = (e) => busy(e.currentTarget, async () => { const f = tr.querySelector('.u-pass'); await api('PUT', `/admin/api/users/${encodeURIComponent(uid)}/password`, { password: f.value }); f.value = ''; toast('Password set'); });
     tr.querySelector('.u-disable').onclick = (e) => busy(e.currentTarget, async () => { await api('PUT', `/admin/api/users/${encodeURIComponent(uid)}`, { disabled: e.currentTarget.textContent.trim() === 'Disable' }); reload(); });
     tr.querySelector('.u-remove').onclick = async () => { if (confirm('Remove this person from the newsroom?')) { await api('PUT', `/admin/api/users/${encodeURIComponent(uid)}`, { remove: true }); tr.remove(); } };
   });

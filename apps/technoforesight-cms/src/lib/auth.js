@@ -111,6 +111,13 @@ export async function createAuthUser(email, name) {
   return (await auth.createUser({ email, displayName: name || undefined, emailVerified: false })).uid;
 }
 
+// Admin sets a person's password (typed by the admin in the Users screen; never logged or stored by us).
+export async function setAuthPassword(uid, password) {
+  if (config.authMode === 'dev') return;
+  const auth = await firebaseAuth();
+  await auth.updateUser(uid, { password });
+}
+
 export async function setAuthDisabled(uid, disabled) {
   if (config.authMode === 'dev') return;
   const auth = await firebaseAuth();

@@ -223,3 +223,12 @@ test('sitemaps list published content', async () => {
   const news = await req('/news-sitemap.xml', { host: LIVE });
   assert.match(news.data, /test-story/);
 });
+
+test('admins can set a staff password; reporters cannot; short ones are refused', async () => {
+  const uid = encodeURIComponent('dev:rep@example.com');
+  assert.equal((await req(`/admin/api/users/${uid}/password`, { method: 'PUT', cookie: admin, body: { password: 'abc' } })).status, 400);
+  assert.equal((await req(`/admin/api/users/${uid}/password`, { method: 'PUT', cookie: admin, body: { password: 'longenough1' } })).status, 200);
+  assert.equal((await req(`/admin/api/users/${uid}/password`, { method: 'PUT', cookie: reporter, body: { password: 'longenough1' } })).status, 403);
+  assert.equal((await req(`/admin/api/users/${encodeURIComponent('dev:other@example.com')}/password`, { method: 'PUT', cookie: admin, body: { password: 'longenough1' } })).status, 404);
+  assert.match((await req('/admin/users', { cookie: admin })).data, /u-setpass/);
+});

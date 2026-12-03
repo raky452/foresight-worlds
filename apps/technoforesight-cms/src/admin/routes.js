@@ -3,7 +3,7 @@ import express from 'express';
 import multer from 'multer';
 import crypto from 'node:crypto';
 import { config } from '../config.js';
-import { createSession, clearSession, loadUser, requireRole, createAuthUser, setAuthDisabled } from '../lib/auth.js';
+import { createSession, clearSession, loadUser, requireRole, createAuthUser, setAuthDisabled, setAuthPassword } from '../lib/auth.js';
 import * as C from '../lib/content.js';
 import { getStorage } from '../lib/storage/index.js';
 import { mediaKey } from '../public-site/media.js';
@@ -382,6 +382,19 @@ export function adminRoutes() {
     if (req.body.disabled !== undefined) { await C.saveUser(req.params.uid, { disabled: Boolean(req.body.disabled) }); await setAuthDisabled(req.params.uid, Boolean(req.body.disabled)); }
     invalidate(`user:${req.params.uid}`);
     await C.audit(sid(req), req.user, 'user.update', { uid: req.params.uid, role: req.body.role, remove: req.body.remove, disabled: req.body.disabled });
+    res.json({ ok: true });
+  }));
+
+  api.put('/users/:uid/password', requireRole(...ADMINS), wrap(async (req, res) => {
+    const u = await C.getUser(req.params.uid);
+    if (!u?.sites?.[sid(req)]) throw new HttpError(404, 'User not found');
+    const otherSites = Object.keys(u.sites).filter((s) => s !== sid(req));
+    const targetSuper = config.superAdmins.includes(String(u.email || '').toLowerCase()) || u.platformRole === 'super';
+    if ((otherSites.length || targetSuper) && !req.user.isSuper && req.params.uid !== req.user.uid) throw new HttpError(403, 'Only a platform admin can set this person\'s password');
+    const password = String(req.body.password || '');
+    if (password.length < 6 || password.length > 128) throw new HttpError(400, 'Password must be at least 6 characters');
+    await setAuthPassword(req.params.uid, password);
+    await C.audit(sid(req), req.user, 'user.password', { uid: req.params.uid });
     res.json({ ok: true });
   }));
 
