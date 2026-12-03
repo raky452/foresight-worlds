@@ -2,7 +2,7 @@
 {% block content %}
 <div class="two">
 <section class="card"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>
-{% for u in users %}<tr data-uid="{{ u.id }}"><td>{{ u.name }}{% if u.disabled %} <span class="pill private">disabled</span>{% endif %}</td><td>{{ u.email }}</td>
+{% for u in users %}<tr data-uid="{{ u.id }}"><td>{{ u.name }}{% if u.disabled %} <span class="pill private">disabled</span>{% endif %}</td><td>{{ u.email }}{% if u.phone %}<br><span class="muted">{{ u.phone }}</span>{% endif %}</td>
 <td><select class="u-role">{% for r in ['admin', 'editor', 'reporter'] %}<option value="{{ r }}"{% if u.sites[site.id] == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></td>
 <td class="nowrap"><button type="button" class="btn small u-save">Save</button> <button type="button" class="btn small u-disable">{% if u.disabled %}Enable{% else %}Disable{% endif %}</button> <button type="button" class="btn small danger u-remove">Remove</button></td></tr>{% endfor %}
 </tbody></table></section>
