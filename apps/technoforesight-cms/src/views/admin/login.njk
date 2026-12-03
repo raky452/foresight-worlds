@@ -14,17 +14,25 @@
     <label>Email<input type="email" name="email" required autofocus></label>
     <button class="btn primary wide" type="submit">Sign in</button>
   {% elif resetMode %}
+    <div id="pasteBox" hidden>
+      <p class="muted">Copy the link from the password email you received, paste it here, and press Continue.</p>
+      <label>Link from the email<input name="pasted" autocomplete="off"></label>
+      <button class="btn primary wide" type="button" id="pasteGo">Continue</button>
+    </div>
+    <div id="newPassBox">
     <p class="muted" id="resetFor">Choose your new password.</p>
     <input type="hidden" name="email" autocomplete="username">
     <label>New password<input type="password" name="newpass" required minlength="6" autocomplete="new-password"></label>
     <label>Type it again<input type="password" name="newpass2" required minlength="6" autocomplete="new-password"></label>
     <button class="btn primary wide" type="submit">Save password and sign in</button>
+    </div>
   {% else %}
     <label>Email<input type="email" name="email" required autofocus autocomplete="username"></label>
     <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
     <button class="btn primary wide" type="submit">Sign in</button>
     <button class="btn wide" type="button" id="googleBtn">Sign in with Google</button>
     <button class="linkish" type="button" id="resetBtn">Forgot or set your password</button>
+    <a class="linkish" href="/admin/auth-action">I have a password link from my email</a>
   {% endif %}
   <p class="err" id="err" hidden></p>
 </form>

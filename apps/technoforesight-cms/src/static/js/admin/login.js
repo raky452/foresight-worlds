@@ -25,14 +25,27 @@ if (L.mode === 'dev') {
     const q = new URLSearchParams(location.search.replace(/&amp;/g, '&'));
     const code = q.get('oobCode');
     let email = '';
+    if (!code) {
+      // The emailed link can be pasted here: we only need its one-time code.
+      document.getElementById('pasteBox').hidden = false;
+      document.getElementById('newPassBox').hidden = true;
+      form.newpass.required = false; form.newpass2.required = false;
+      document.getElementById('pasteGo').addEventListener('click', () => {
+        const m = String(form.pasted.value).replace(/&amp;/g, '&').match(/oobCode=([A-Za-z0-9_-]+)/);
+        if (!m) return show('That does not look like the link from the email. Copy the whole link and try again.');
+        location.href = `/admin/auth-action?mode=resetPassword&oobCode=${m[1]}`;
+      });
+    }
     try {
-      if (!code || !['resetPassword', null].includes(q.get('mode'))) throw new Error('This link is not valid. Ask for a new one from the sign-in page.');
+      if (!code) throw Object.assign(new Error(''), { quiet: true });
+      if (!['resetPassword', null].includes(q.get('mode'))) throw new Error('This link is not valid. Ask for a new one from the sign-in page.');
       email = await fa.verifyPasswordResetCode(auth, code);
       form.email.value = email;
       document.getElementById('resetFor').textContent = `Choose a new password for ${email}.`;
-    } catch (x) { show(x.code === 'auth/expired-action-code' || x.code === 'auth/invalid-action-code' ? 'This link has expired or was already used. Ask for a new one from the sign-in page.' : msg(x)); }
+    } catch (x) { if (x.quiet) {} else show(x.code === 'auth/expired-action-code' || x.code === 'auth/invalid-action-code' ? 'This link has expired or was already used. Ask for a new one from the sign-in page.' : msg(x)); }
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); err.hidden = true;
+      if (!code) return document.getElementById('pasteGo').click();
       if (form.newpass.value !== form.newpass2.value) return show('The two passwords are different.');
       try {
         await fa.confirmPasswordReset(auth, code, form.newpass.value);
