@@ -79,6 +79,10 @@ export function adminRoutes() {
     if (u?.role) return res.redirect(req.query.next?.startsWith('/admin') ? req.query.next : '/admin');
     res.render('admin/login.njk', { authMode: config.authMode, firebaseWeb: config.firebaseWeb, next: req.query.next || '/admin' });
   }));
+  // Password reset / set links from the sign-in email land here (instead of Firebase's default page).
+  r.get('/auth-action', (req, res) => {
+    res.render('admin/login.njk', { authMode: config.authMode, firebaseWeb: config.firebaseWeb, next: '/admin', resetMode: true });
+  });
   r.post('/session', wrap(async (req, res) => {
     const who = await createSession(res, { idToken: req.body.idToken, devEmail: req.body.email });
     res.json({ ok: true, email: who.email });

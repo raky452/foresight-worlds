@@ -232,3 +232,9 @@ test('admins can set a staff password; reporters cannot; short ones are refused'
   assert.equal((await req(`/admin/api/users/${encodeURIComponent('dev:other@example.com')}/password`, { method: 'PUT', cookie: admin, body: { password: 'longenough1' } })).status, 404);
   assert.match((await req('/admin/users', { cookie: admin })).data, /u-setpass/);
 });
+
+test('password reset links open our own page', async () => {
+  const r = await req('/admin/auth-action?mode=resetPassword&oobCode=x');
+  assert.equal(r.status, 200);
+  assert.match(r.data, /reset:true/);
+});

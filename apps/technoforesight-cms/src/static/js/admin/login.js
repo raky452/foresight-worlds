@@ -20,15 +20,34 @@ if (L.mode === 'dev') {
   await fa.setPersistence(auth, fa.inMemoryPersistence);
   const finish = async (cred) => session({ idToken: await cred.user.getIdToken() });
   const msg = (e) => ({ 'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.', 'auth/user-not-found': 'No account for this email. Ask your admin to add you.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes.', 'auth/popup-closed-by-user': 'Sign-in window closed.' }[e.code] || e.message);
-  form.addEventListener('submit', async (e) => {
+  if (L.reset) {
+    // Links can arrive with "&amp;" from some mail apps; read the parameters either way.
+    const q = new URLSearchParams(location.search.replace(/&amp;/g, '&'));
+    const code = q.get('oobCode');
+    let email = '';
+    try {
+      if (!code || !['resetPassword', null].includes(q.get('mode'))) throw new Error('This link is not valid. Ask for a new one from the sign-in page.');
+      email = await fa.verifyPasswordResetCode(auth, code);
+      form.email.value = email;
+      document.getElementById('resetFor').textContent = `Choose a new password for ${email}.`;
+    } catch (x) { show(x.code === 'auth/expired-action-code' || x.code === 'auth/invalid-action-code' ? 'This link has expired or was already used. Ask for a new one from the sign-in page.' : msg(x)); }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); err.hidden = true;
+      if (form.newpass.value !== form.newpass2.value) return show('The two passwords are different.');
+      try {
+        await fa.confirmPasswordReset(auth, code, form.newpass.value);
+        await finish(await fa.signInWithEmailAndPassword(auth, email, form.newpass.value));
+      } catch (x) { show(x.code === 'auth/weak-password' ? 'Use at least 6 characters.' : msg(x)); }
+    });
+  } else form.addEventListener('submit', async (e) => {
     e.preventDefault(); err.hidden = true;
     try { await finish(await fa.signInWithEmailAndPassword(auth, form.email.value, form.password.value)); } catch (x) { show(msg(x)); }
   });
-  document.getElementById('googleBtn').addEventListener('click', async () => {
+  if (!L.reset) document.getElementById('googleBtn').addEventListener('click', async () => {
     err.hidden = true;
     try { await finish(await fa.signInWithPopup(auth, new fa.GoogleAuthProvider())); } catch (x) { show(msg(x)); }
   });
-  document.getElementById('resetBtn').addEventListener('click', async () => {
+  if (!L.reset) document.getElementById('resetBtn').addEventListener('click', async () => {
     const email = form.email.value.trim();
     if (!email) return show('Type your email first, then press this again.');
     try { await fa.sendPasswordResetEmail(auth, email); err.hidden = false; err.style.color = '#18794e'; err.textContent = 'Check your inbox for a link to set your password.'; } catch (x) { show(msg(x)); }

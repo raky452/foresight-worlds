@@ -104,6 +104,9 @@ if run deploy; then
   # Allow sign-in from the run.app address.
   DOMAINS="$(api GET "https://identitytoolkit.googleapis.com/admin/v2/projects/${PROJECT}/config" | python3 -c "import sys,json; d=json.load(sys.stdin).get('authorizedDomains',[]); h='${HOST}'; d+=[h] if h not in d else []; print(json.dumps(d))")"
   api PATCH "https://identitytoolkit.googleapis.com/admin/v2/projects/${PROJECT}/config?updateMask=authorizedDomains" "{\"authorizedDomains\":${DOMAINS}}" >/dev/null
+  # Password set/reset emails open our own page (not Firebase's default handler).
+  api PATCH "https://identitytoolkit.googleapis.com/admin/v2/projects/${PROJECT}/config?updateMask=notification.sendEmail.callbackUri" \
+    "{\"notification\":{\"sendEmail\":{\"callbackUri\":\"${URL}/admin/auth-action\"}}}" | grep -o '"callbackUri"[^,}]*' || true
   echo "Live at: ${URL}"
 fi
 
