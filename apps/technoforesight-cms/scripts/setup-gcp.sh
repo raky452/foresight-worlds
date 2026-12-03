@@ -3,6 +3,7 @@
 # Run in Google Cloud Shell (already signed in), from the repo root:
 #   bash apps/technoforesight-cms/scripts/setup-gcp.sh <project-id> [step]
 # Steps: all (default), project, services, data, auth, deploy, jobs, budget.
+# Add staff (no passwords): setup-gcp.sh <project-id> users "email|name|role|phone;..." [site]
 # Safe to re-run: each step skips what already exists.
 # It never touches DNS: the app is reachable only on its own *.run.app address.
 set -euo pipefail
@@ -130,6 +131,17 @@ if run budget; then
     gcloud billing budgets create --billing-account="$BILLING" --display-name="Technoforesight CMS" \
       --budget-amount="${AMOUNT}${CUR}" --filter-projects="projects/${PROJECT}" \
       --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
+fi
+
+if [[ "$STEP" == users ]]; then
+  say "Adding staff accounts"
+  IMAGE="$(gcloud run services describe "$SERVICE" --format='value(spec.template.spec.containers[0].image)')"
+  gcloud run jobs deploy cms-users --image="$IMAGE" --region="$REGION" --service-account="$SA" \
+    --set-env-vars="NODE_ENV=production,GOOGLE_CLOUD_PROJECT=${PROJECT},GCS_BUCKET=${BUCKET},AUTH_MODE=firebase,DATA_BACKEND=firestore,STORAGE_BACKEND=gcs" \
+    --set-secrets="APP_ENCRYPTION_KEY=app-encryption-key:latest" --max-retries=0 \
+    --command=node --args="scripts/add-users.js,--site,${4:-aksharadarbar},--users,${3:?users list}" --quiet
+  gcloud run jobs execute cms-users --region="$REGION" --wait
+  gcloud logging read "resource.type=cloud_run_job AND resource.labels.job_name=cms-users" --limit=20 --format='value(textPayload)' --freshness=10m
 fi
 
 say "Done (${STEP})"
